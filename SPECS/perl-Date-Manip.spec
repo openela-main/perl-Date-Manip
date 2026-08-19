@@ -1,10 +1,12 @@
 Name:           perl-Date-Manip
 Version:        6.94
-Release:        5%{?dist}
+Release:        5%{?dist}.1
 Summary:        Date manipulation routines
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/release/Date-Manip
 Source0:        https://cpan.metacpan.org/authors/id/S/SB/SBECK/Date-Manip-%{version}.tar.gz
+# https://security.metacpan.org/patches/D/Date-Manip/6.99/CVE-2026-60075-r1.patch
+Patch0:         perl-Date-Manip-6.94-CVE-2026-60075.patch
 BuildArch:      noarch
 # Build
 BuildRequires:  coreutils
@@ -69,6 +71,7 @@ with "%{_libexecdir}/%{name}/test".
 
 %prep
 %setup -q -n Date-Manip-%{version}
+%patch -P0 -p1
 
 # Help generators to recognize Perl scripts
 for F in t/*.t t/*.pl; do
@@ -123,6 +126,11 @@ make test
 %{_libexecdir}/%{name}
 
 %changelog
+* Thu Aug 13 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 6.94-5.1
+- Fix CVE-2026-60075: prevent quadratic-cost regex DoS in date/time
+  parsing by rejecting overly long input strings
+  Resolves: RHEL-239790
+
 * Tue Oct 29 2024 Troy Dawson <tdawson@redhat.com> - 6.94-5
 - Bump release for October 2024 mass rebuild:
   Resolves: RHEL-64018
