@@ -1,10 +1,13 @@
 Name:           perl-Date-Manip
 Version:        6.85
-Release:        3%{?dist}
+Release:        3%{?dist}.1
 Summary:        Date manipulation routines
 License:        GPL+ or Artistic
 URL:            https://metacpan.org/release/Date-Manip
 Source0:        https://cpan.metacpan.org/authors/id/S/SB/SBECK/Date-Manip-%{version}.tar.gz
+# https://issues.redhat.com/browse/RHEL-239797
+# https://security.metacpan.org/patches/D/Date-Manip/6.99/CVE-2026-60075-r1.patch
+Patch0:         perl-Date-Manip-6.85-CVE-2026-60075.patch
 BuildArch:      noarch
 # Build
 BuildRequires:  coreutils
@@ -57,6 +60,7 @@ to daylight saving time.
 
 %prep
 %setup -q -n Date-Manip-%{version}
+%patch0 -p1
 
 %build
 perl Makefile.PL INSTALLDIRS=vendor NO_PACKLIST=1 NO_PERLLOCAL=1
@@ -81,6 +85,11 @@ make test
 %{_bindir}/dm_*
 
 %changelog
+* Thu Aug 13 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 6.85-3.1
+- Fix CVE-2026-60075: prevent ReDoS via long whitespace runs in
+  date/time parsing
+  Related: RHEL-239797
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 6.85-3
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
