@@ -1,11 +1,13 @@
 Name:           perl-Date-Manip
 Version:        6.60
-Release:        3%{?dist}
+Release:        3%{?dist}.1
 Summary:        Date manipulation routines
 Group:          Development/Libraries
 License:        GPL+ or Artistic
 URL:            http://search.cpan.org/dist/Date-Manip/
 Source0:        http://www.cpan.org/authors/id/S/SB/SBECK/Date-Manip-%{version}.tar.gz
+# https://security.metacpan.org/patches/D/Date-Manip/6.99/CVE-2026-60075-r1.patch
+Patch0:         perl-Date-Manip-6.60-CVE-2026-60075.patch
 BuildArch:      noarch
 # Build
 BuildRequires:  make
@@ -60,6 +62,7 @@ with "%{_libexecdir}/%{name}/test".
 
 %prep
 %setup -q -n Date-Manip-%{version}
+%patch0 -p1
 
 # Help generators to recognize Perl scripts
 for F in t/*.t; do
@@ -100,6 +103,11 @@ make test
 %{_libexecdir}/%{name}
 
 %changelog
+* Thu Aug 13 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 6.60-3.1
+- Fix CVE-2026-60075: prevent ReDoS via crafted strings with long
+  interior whitespace runs in date/time parsing
+- Resolves: RHEL-239807
+
 * Thu Jul 20 2023 Jitka Plesnikova <jplesnik@redhat.com> - 6.60-3
 - Replace versioned MODULE_COMPAT by non-versioned perl-libs
 - Package tests
